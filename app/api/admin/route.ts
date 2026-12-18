@@ -1,0 +1,13 @@
+import {NextRequest,NextResponse} from "next/server";import {isAdmin} from "@/lib/auth";import {readState,writeState} from "@/lib/store";import type {AuctionState} from "@/lib/types";export const dynamic="force-dynamic";
+export async function POST(req:NextRequest){try{if(!(await isAdmin()))return NextResponse.json({error:"Unauthorized. Sign in as admin."},{status:401});const b=await req.json();const s:AuctionState=await readState();const p=s.players.find(x=>x.id===s.currentPlayerId);const t=s.teams.find(x=>x.id===b.teamId);
+switch(b.action){
+case "start":case "next":{if(s.currentPlayerId)throw Error("Finish current player first.");const n=s.players.find(x=>x.status==="upcoming");if(!n){s.status="completed";break;}n.status="live";s.currentPlayerId=n.id;s.currentBid=n.basePrice;s.highestBidder=null;s.status="live";break;}
+case "bid":{if(!p||s.status!=="live")throw Error("Auction is not live.");if(!t)throw Error("Choose a team.");const amount=Number((s.currentBid+s.settings.bidIncrement).toFixed(2));if(t.budget-t.spent<amount)throw Error("Insufficient purse.");if(t.players.length>=s.settings.maxSquadSize)throw Error("Squad limit reached.");s.currentBid=amount;s.highestBidder=t.id;s.bidHistory.unshift({playerId:p.id,teamId:t.id,amount,at:new Date().toISOString()});break;}
+case "sell":{if(!p||!s.highestBidder)throw Error("No winning bid.");const w=s.teams.find(x=>x.id===s.highestBidder)!;w.spent=Number((w.spent+s.currentBid).toFixed(2));w.players.push(p.id);p.status="sold";p.teamId=w.id;p.soldPrice=s.currentBid;s.soldPlayers.push(p.id);s.currentPlayerId=null;s.currentBid=0;s.highestBidder=null;s.status="paused";break;}
+case "unsold":{if(!p)throw Error("No active player.");p.status="unsold";s.unsoldPlayers.push(p.id);s.currentPlayerId=null;s.currentBid=0;s.highestBidder=null;s.status="paused";break;}
+case "pause":s.status="paused";break;case "resume":if(!p)throw Error("No active player.");s.status="live";break;
+case "increment":{const n=Number(b.value);if(!Number.isFinite(n)||n<=0)throw Error("Invalid increment.");s.settings.bidIncrement=n;break;}
+case "addPlayer":{const x=b.player;if(!x?.id||!x?.name||s.players.some(y=>y.id===x.id))throw Error("Unique player ID and name required.");s.players.push({...x,basePrice:Number(x.basePrice),status:"upcoming",teamId:null,soldPrice:null});break;}
+default:throw Error("Unknown action.");}
+await writeState(s);return NextResponse.json({ok:true,state:s});
+}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Action failed"},{status:400})}}

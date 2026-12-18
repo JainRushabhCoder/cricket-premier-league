@@ -1,0 +1,3 @@
+export type Player={id:string;name:string;role:string;country:string;basePrice:number;status:"upcoming"|"live"|"sold"|"unsold";teamId:string|null;soldPrice:number|null};
+export type Team={id:string;name:string;budget:number;spent:number;players:string[]};
+export type AuctionState={auctionName:string;season:string;status:"not_started"|"live"|"paused"|"completed";currentPlayerId:string|null;currentBid:number;highestBidder:string|null;bidHistory:{playerId:string;teamId:string;amount:number;at:string}[];soldPlayers:string[];unsoldPlayers:string[];teams:Team[];players:Player[];settings:{bidIncrement:number;maxSquadSize:number;minSquadSize:number}};

@@ -1,0 +1,4 @@
+import {NextRequest,NextResponse} from "next/server";
+import {createSession,sessionCookieName} from "@/lib/auth";
+export const dynamic="force-dynamic";
+export async function POST(req:NextRequest){try{const {password}=await req.json();const configured=process.env.ADMIN_PASSWORD;if(!configured||configured.length<12)return NextResponse.json({error:"Admin password is not configured securely on the server."},{status:500});if(typeof password!=="string"||password!==configured)return NextResponse.json({error:"Incorrect password."},{status:401});const response=NextResponse.json({ok:true});response.cookies.set(sessionCookieName,createSession(),{httpOnly:true,secure:process.env.NODE_ENV==="production",sameSite:"strict",path:"/",maxAge:8*60*60});return response;}catch{return NextResponse.json({error:"Unable to sign in."},{status:400});}}

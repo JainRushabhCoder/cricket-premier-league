@@ -1,0 +1,2 @@
+@tailwind base;@tailwind components;@tailwind utilities;
+:root{color-scheme:dark}body{background:#08111f;color:#edf3fb}.panel{background:#111e30;border:1px solid #26364b;border-radius:16px}.muted{color:#9aabc1}.btn{border-radius:10px;padding:10px 14px;font-weight:700}.primary{background:#e9ad43;color:#171717}.secondary{background:#26364b;color:white}.danger{background:#9e343b;color:white}input,select{background:#0b1727;border:1px solid #33465f;border-radius:9px;padding:10px;color:white;width:100%}

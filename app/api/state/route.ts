@@ -1,0 +1,1 @@
+import {NextResponse} from "next/server";import {readState} from "@/lib/store";export const dynamic="force-dynamic";export async function GET(){try{return NextResponse.json(await readState(),{headers:{"Cache-Control":"no-store"}})}catch(e){return NextResponse.json({error:e instanceof Error?e.message:"Load failed"},{status:500})}}
